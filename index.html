@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>館内のご案内 | Grand Mercure Yatsugatake Resort &amp; Spa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum-900:#010037;
+  --plum-800:#2E203F;
+  --plum-700:#3A2A4F;
+  --plum-600:#4A3763;
+  --gold:#bf9c61;
+  --gold-light:#f8d67e;
+  --gold-dim:rgba(200,162,75,.35);
+  --ivory:#FFF;
+  --ivory-dim:#F4EEE1;
+  --lav:#A99BC2;
+  --en-display:'Times New Roman', Times, serif;
+  --jp-display: 'Noto Serif JP', 'Yu Mincho', '游明朝', 'MS PMincho', serif;
+  --body: 'Noto Sans JP', 'Hiragino Sans', 'ヒラギノ角ゴ ProN W3', 'Yu Gothic UI', 'Meiryo', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--plum-900);color:var(--ivory);font-family:var(--body);-webkit-font-smoothing:antialiased}
+
+/* ============ VIDEO LAYER ============ */
+#video{position:fixed;inset:0;z-index:50;background:#150E20;
+  display:flex;align-items:center;justify-content:center}
+#video.hidden{display:none}
+/* ── 1080×1920 縦型フレーム (9:16) ── スマホでは全画面、PCではセンター表示 */
+#frame{position:relative;aspect-ratio:9/16;
+  width:min(100vw,calc(100vh * 9 / 16));height:min(100vh,calc(100vw * 16 / 9));
+  background:#150E20;
+  display:flex;flex-direction:column;overflow:hidden;container-type:size}
+@media (min-aspect-ratio:9/16){
+  #frame{border-radius:20px;outline:1px solid rgba(200,162,75,.25);box-shadow:0 0 90px rgba(0,0,0,.65)}
+}
+/* スマホ縦持ち（縦長比率）では枠を消して完全フルスクリーン */
+@media (max-aspect-ratio:9/16){
+  #frame{width:100vw;height:100vh;height:100dvh;border-radius:0}
+}
+
+/* YouTube埋め込み（限定公開動画）
+   iframeを枠いっぱいに拡大して object-fit:cover 相当の見え方にしています */
+#ytWrap{position:relative;flex:1;min-height:0;overflow:hidden;background:#150E20;container-type:size}
+#ytWrap iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100cqw,calc(100cqh * 9 / 16));height:max(100cqh,calc(100cqw * 16 / 9));
+  border:0;pointer-events:none}
+/* 動画の上に透明レイヤーを重ね、タップで一時停止／再開（YouTubeのUIを触らせない） */
+#tapLayer{position:absolute;inset:0;z-index:2;cursor:pointer}
+
+/* 下部の進むバー */
+#proceed{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2.5cqw;
+  padding:3.2cqw 5cqw calc(4.5cqw + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,rgba(21,14,32,.9),rgba(21,14,32,.6))}
+#proceed .hint{font-size:2.9cqw;letter-spacing:.1em;color:var(--ivory-dim);line-height:1.7;min-width:0}
+#proceed .hint .en{display:block;font-family:var(--en-display);font-size:2.8cqw;color:var(--ivory)}
+#proceed .btns{display:flex;gap:2cqw;flex:none;align-items:center}
+#frame .btn{font-size:3.2cqw;padding:2.6cqw 5.2cqw}
+.btn{font-family:var(--body);font-size:12px;letter-spacing:.14em;color:var(--ivory);background:none;
+  border:1px solid rgba(244,238,225,.3);border-radius:999px;padding:9px 18px;cursor:pointer;transition:.25s;white-space:nowrap}
+.btn:hover{border-color:var(--gold);color:var(--gold-light)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.gold{border-color:var(--gold);color:var(--plum-900);background:linear-gradient(135deg,var(--gold-light),var(--gold));font-weight:700}
+.btn.gold:hover{filter:brightness(1.07);color:var(--plum-900)}
+
+/* ============ GUIDE APP ============ */
+#guide{display:none;min-height:100vh;background:var(--plum-900)}
+#guide.show{display:block}
+#gtop{padding:64px 24px 40px;text-align:center;background:
+  radial-gradient(100% 120% at 50% 0%,var(--plum-700),var(--plum-900) 80%)}
+#gtop .en{font-family:var(--en-display);font-size:clamp(28px,5vw,44px);font-weight:1000;color:var(--ivory)}
+#gtop .jp{font-family:var(--jp-display);font-size:15px;font-weight:1000;letter-spacing:.5em;padding-left:.5em;color:var(--gold);margin-top:12px}
+#gtop .rule{width:56px;height:1px;background:var(--gold);margin:22px auto}
+#gtop p{color:var(--ivory-dim);font-size:14px;line-height:2;max-width:560px;margin:0 auto}
+#gtop .actions{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+a.btn{text-decoration:none;display:inline-block}
+
+/* terms banner */
+#terms{max-width:820px;margin:34px auto 0;padding:0 20px}
+#terms .inner{border:1px solid var(--gold);border-radius:14px;padding:22px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(200,162,75,.12),rgba(200,162,75,.03))}
+#terms .txt{flex:1;min-width:240px}
+#terms .txt h3{font-family:var(--jp-display);font-size:18px;color:var(--gold-light);letter-spacing:.02em;text-align: center;}
+#terms .txt p{font-size:13px;color:var(--ivory-dim);line-height:1.9;margin-top:6px}
+
+/* TOC */
+#toc{max-width:980px;margin:48px auto;padding:0 20px}
+#toc h2{font-family:var(--jp-display);font-size:20px;letter-spacing:.3em;color:var(--ivory);text-align:center}
+#toc h2 span{display:block;font-family:var(--en-display);font-size:13px;letter-spacing:.3em;color:var(--gold);margin-top:8px;text-transform:uppercase}
+.tocgrid{margin-top:30px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tocgrid a{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid rgba(244,238,225,.14);border-radius:12px;
+  text-decoration:none;color:var(--ivory);transition:.25s;background:rgba(255,255,255,.02)}
+.tocgrid a:hover{border-color:var(--gold);background:rgba(200,162,75,.07);transform:translateY(-2px)}
+.tocgrid a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tocgrid .ic{width:30px;height:30px;flex:none}
+.tocgrid .ic img{width:50px;height:50px;flex:none} 
+.tocgrid .ic svg{width:100%;height:100%;stroke:var(--gold);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.tocgrid b{font-size:14px;font-weight:500;margin-left:22px;letter-spacing:.04em;display:block}
+.tocgrid i{font-family:var(--en-display);margin-left:22px;;font-size:12px;color:var(--ivory)}
+
+/* sections */
+.sec{max-width:820px;margin:0 auto;padding:60px 40px;border-top:1px solid rgba(248,214,126,.20);scroll-margin-top:20px}
+.sec .head{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.sec .head .ic{width:40px;height:40px;flex:none}
+.sec .head .ic img{width:70px;height:70px;flex:none;margin-top: -15px;}
+.sec .head .ic svg{width:100%;height:100%;stroke:var(--gold);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sec h2{font-family:var(--jp-display);font-size:21px;letter-spacing:.1em;font-weight:600;margin-left:30px;}
+.sec h2 span{display:block;font-family:var(--en-display);font-size:14px;font-weight:400;color:var(--ivory);letter-spacing:.06em;margin-top:4px}
+.sec .hours{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.chip{font-family:var(--en-display);font-size:15px;font-weight:600;color:var(--gold-light);
+  border:1px solid var(--gold-dim);border-radius:999px;padding:7px 16px;letter-spacing:.04em}
+.chip small{font-family:var(--body);font-size:11px;color:var(--ivory);letter-spacing:.12em;margin-right:8px;font-weight:400}
+.sec p{font-size:14.5px;line-height:2.1;color:var(--ivory-dim)}
+.sec p+p{margin-top:10px}
+.sec p b{color:var(--ivory);font-weight:700}
+.sec .note{margin-top:14px;padding:14px 18px;border-left:2px solid var(--gold);background:rgba(200,162,75,.06);
+  font-size:13px;line-height:2;color:var(--ivory-dim);border-radius:0 8px 8px 0}
+.sec .note b{color:var(--gold-light)}
+
+#gfoot{text-align:center;padding:52px 20px calc(64px + env(safe-area-inset-bottom));border-top:1px solid rgba(244,238,225,.09)}
+#gfoot .en{font-family:var(--en-display);font-size:18px;color:var(--ivory)}
+#gfoot p{font-size:13px;color:var(--ivory-dim);margin-top:10px;line-height:2}
+#gfoot .actions{margin-top:22px}
+
+#totop{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:none}
+#guide.show #totop{display:block}
+
+/* ============ スマホ縦長最適化 ============ */
+@media (max-width:600px){
+  /* タップターゲットを大きめに */
+  .btn{padding:12px 20px;font-size:13px}
+
+  /* ヘッダー */
+  #gtop{padding:46px 18px 32px}
+  #gtop .jp{font-size:14px;letter-spacing:.35em;padding-left:.35em}
+  #gtop p{font-size:13.5px}
+  #gtop .actions .btn{width:100%;max-width:340px}
+
+  /* 規約バナー：縦積み＋ボタン全幅 */
+  #terms{margin-top:26px;padding:0 16px}
+  #terms .inner{flex-direction:column;align-items:stretch;padding:18px;gap:14px}
+  #terms .txt{min-width:0}
+  #terms a.btn{width:100%;text-align:center}
+
+  /* 目次：スマホでも2列を維持（タイルをコンパクト化） */
+  #toc{margin:36px auto;padding:0 16px}
+  .tocgrid{gap:8px;margin-top:24px}
+  .tocgrid a{padding:12px 10px;gap:8px;align-items:flex-start}
+  .tocgrid .ic{width:24px;height:24px;margin-top:2px}
+  .tocgrid b{font-size:12.5px;line-height:1.5}
+  .tocgrid i{font-size:10.5px}
+
+  /* セクション */
+  .sec{padding:50px 30px}
+  .sec .head{gap:12px}
+  .sec .head .ic{width:34px;height:34px}
+  .sec h2{font-size:19px}
+  .sec p{font-size:14px;line-height:2.05}
+  .chip{font-size:14px;padding:6px 14px}
+
+  #gfoot{padding:44px 16px calc(52px + env(safe-area-inset-bottom))}
+  #totop{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ VIDEO ═══════════════ -->
+<div id="video" aria-label="Hotel information video">
+<div id="frame">
+
+  <!-- YouTube限定公開動画（動画IDはページ下部の YT_VIDEO_ID で設定）
+       自動再生のためミュートで開始します。タップで一時停止／再開。 -->
+  <div id="ytWrap">
+    <div id="ytPlayer"></div>
+    <div id="tapLayer" aria-label="タップで一時停止／再開"></div>
+  </div>
+
+  <div id="proceed">
+    <div class="hint">動画は自動で再生されます</div>
+    <div class="btns">
+      <button class="btn" id="soundToggle" aria-pressed="false">🔇 音声オン</button>
+      <button class="btn gold" id="skip">案内を見る →</button>
+    </div>
+  </div>
+</div><!-- /#frame -->
+</div>
+
+<!-- ═══════════════ GUIDE APP ═══════════════ -->
+<main id="guide">
+  <header id="gtop">
+    <div class="en">Hotel Information</div>
+    <div class="jp">館内のご案内</div>
+    <div class="rule"></div>
+    <p>Grand Mercure Yatsugatake Resort &amp; Spa<br>
+    ご滞在中に必要なご案内をまとめております。目次より各項目をご確認いただけます。</p>
+    <div class="actions">
+      <button class="btn" id="replay">▶ 動画をもう一度見る / Replay video</button>
+    </div>
+  </header>
+
+  <!-- 杜の8 利用規約 同意リンク -->
+  <div id="terms">
+    <div class="inner">
+      <div class="txt">
+        <h3>杜の8（キッズスペース）ご利用規約への同意</h3>
+        <p>B1「杜の8」のご利用には、利用規約への同意が必要です。ご利用前に下のボタンよりお進みください。<br>
+        <span style="font-family:var(--en-display);font-style:italic;color:var(--ivory)">Agreement to the terms of use is required before using the Kids Space.</span></p>
+      </div>
+      <a class="btn gold" href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=tfJV0PVfGkWZrxd5SGbHKDIMfK7GmUBJlD3kLaSouSBUQk0xQkxEVTJHWkhZU09GTFBTR05YNDgySS4u&route=shorturl" id="termsLink" target="_blank" rel="noopener">同意ページへ進む / Agree to Terms →</a>
+    </div>
+  </div>
+
+  <!-- 目次 -->
+  <nav id="toc" aria-label="目次">
+    <h2>目次<span>Contents</span></h2>
+    <div class="tocgrid" id="tocgrid"></div>
+  </nav>
+
+  <div id="sections"></div>
+
+  <footer id="gfoot">
+    <div class="en">We wish you a wonderful stay.</div>
+    <p>ご不明な点がございましたら、客室電話「9」番（フロント）までお気軽にご連絡ください。<br>
+    For any questions, please dial “9” for the Front Desk.</p>
+    <div class="actions"><button class="btn" id="replay2">▶ 動画をもう一度見る / Replay video</button></div>
+  </footer>
+
+  <button class="btn" id="totop">↑ 目次へ / Contents</button>
+</main>
+
+<script>
+/* ═════════════════════════════════════════════
+   ★ ここにYouTube限定公開動画の「動画ID」を入れてください
+   例）https://youtu.be/AbCdEfGhIjK        → 'AbCdEfGhIjK'
+       https://www.youtube.com/shorts/AbCdEfGhIjK → 'AbCdEfGhIjK'
+   ═════════════════════════════════════════════ */
+const YT_VIDEO_ID = 'ey4DpfGjvt4';
+
+/* ───────── icons (gold line art) ───────── */
+const IC = {
+  key:`<img src="icons/room.png" alt="チェックイン">`,
+  kids:`<img src="icons/mori8.png" alt="杜のエイト">`,
+  amenity:`<img src="icons/amenity.png" alt="アメニティ">`,
+  dining:`<img src="icons/dining.png" alt="レストラン">`,
+  onsen:`<img src="icons/onsen.png" alt="温泉">`,
+  lounge:`<img src="icons/lounge.png" alt="森のラウンジ">`,
+  exec:`<img src="icons/exective.png" alt="エグゼクティブラウンジ">`,
+  moon:`<img src="icons/night.png" alt="ナイトキャップ">`,
+  deck:`<img src="icons/deck.png" alt="屋上展望デッキ">`,
+  leaf:`<img src="icons/leaf.png" alt="連泊清掃">`
+};
+
+/* ───────── video layer (YouTube IFrame API) ───────── */
+const vidLayer = document.getElementById('video');
+const soundBtn = document.getElementById('soundToggle');
+const tapLayer = document.getElementById('tapLayer');
+let player = null, ready = false, muted = true;
+
+function setSoundLabel(){
+  soundBtn.textContent = muted ? '🔇 音声オン' : '🔊 音声オフ';
+  soundBtn.setAttribute('aria-pressed', String(!muted));
+}
+
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player('ytPlayer', {
+    videoId: YT_VIDEO_ID,
+    playerVars: {
+      autoplay:1, mute:1, playsinline:1,   /* ミュート自動再生（iPhone含む） */
+      controls:0, disablekb:1, fs:0,       /* YouTubeの操作UIを非表示 */
+      rel:0, iv_load_policy:3, modestbranding:1
+    },
+    events: {
+      onReady: ()=>{
+        ready = true;
+        player.mute(); player.playVideo();
+        /* 万一自動再生がブロックされた場合は最初のタップで再生 */
+        setTimeout(()=>{
+          if(player.getPlayerState() !== YT.PlayerState.PLAYING){
+            document.addEventListener('touchend', ()=>player.playVideo(), {once:true});
+          }
+        }, 1500);
+      },
+      /* 再生終了で自動的に案内ページへ */
+      onStateChange: e=>{ if(e.data === YT.PlayerState.ENDED) finish(); },
+      /* 動画が読み込めない場合は案内ページを表示 */
+      onError: ()=>finish()
+    }
+  });
+};
+(function(){ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); })();
+
+/* 音声オン/オフ切り替え */
+soundBtn.addEventListener('click', ()=>{
+  if(!ready) return;
+  if(muted){ player.unMute(); player.setVolume(100); } else { player.mute(); }
+  muted = !muted; setSoundLabel();
+  if(player.getPlayerState() !== YT.PlayerState.PLAYING) player.playVideo();
+});
+
+/* 動画タップで一時停止／再開 */
+tapLayer.addEventListener('click', ()=>{
+  if(!ready) return;
+  player.getPlayerState() === YT.PlayerState.PLAYING ? player.pauseVideo() : player.playVideo();
+});
+
+function finish(){
+  if(ready) player.pauseVideo();
+  vidLayer.classList.add('hidden');
+  document.getElementById('guide').classList.add('show');
+  window.scrollTo({top:0,behavior:'auto'});
+}
+document.getElementById('skip').addEventListener('click', finish);
+
+function replay(){
+  document.getElementById('guide').classList.remove('show');
+  vidLayer.classList.remove('hidden');
+  muted = true; setSoundLabel(); /* 再訪時もミュートで自動再生を確実に */
+  if(ready){ player.mute(); player.seekTo(0, true); player.playVideo(); }
+}
+document.getElementById('replay').addEventListener('click', replay);
+document.getElementById('replay2').addEventListener('click', replay);
+document.getElementById('totop').addEventListener('click', ()=>document.getElementById('toc').scrollIntoView());
+
+/* ───────── guide sections ───────── */
+const sections=[
+ {id:'checkin',icon:IC.key,jp:'チェックイン・チェックアウト',en:'Check-in / Check-out',
+  hours:[{l:'お部屋のご用意',t:'15:00 –'},{l:'チェックアウト',t:'– 11:00'}],
+  body:`<p>お部屋のご提供は<b>15:00〜</b>となります。チェックアウトは<b>11:00</b>です。ご出発の際は、カードキーをフロントまでお戻しください。</p>`,
+  note:`客室キー・エグゼクティブラウンジキーの紛失・破損時は再作成費用として<b>1,000円（税込）</b>、セーフティーボックスキーは<b>3,000円（税込）</b>を申し受けます。`},
+
+ {id:'kids',icon:IC.kids,jp:'杜の8（キッズスペース）BF1',en:'Kids Play Ground — BF1',
+  hours:[{l:'ご利用時間',t:'07:00 – 11:00'},{l:'',t:'14:00 – 20:00'}],
+  body:`<p>全天候型のアクティビティ施設です。0歳から小学生までのお子様にお楽しみいただけます。ボルダリング、プラズマカー、星空サーキット、卓球など多彩な遊具をご用意しております。</p>
+  <p><b>ご利用には利用規約への同意が必要です。</b>上部の「同意ページへ進む」ボタン、または館内のQRコードよりお手続きください。</p>`},
+
+ {id:'amenity',icon:IC.amenity,jp:'客室アメニティ（1階）',en:'Amenities — 1F',
+  body:`<p>フロント正面の<b>アメニティコーナー</b>に、シェーバー・コットンセット・ヘアブラシ・歯ブラシをご用意しております。必要な分のみお持ちください。</p>
+  <p>アメニティコーナーには<b>お子様用作務衣（110・130）</b>と<b>SSサイズの浴衣</b>もご用意しております。<b>フリーサイズの浴衣はお部屋の引き出し内</b>にございますので、必要な方のみお持ちください。</p>`,
+  note:`<b>添い寝のお子様のタオル類</b>と大人用浴衣（LLサイズ）をご希望の方は、フロントへお立ち寄りください。`},
+
+ {id:'dining',icon:IC.dining,jp:'ご朝食・ご夕食（2階）',en:'Breakfast & Dinner — 2F',
+  hours:[{l:'ご朝食',t:'60 min'},{l:'ご夕食',t:'90 min'}],
+  body:`<p>ご夕食・ご朝食は<b>2階ビュッフェレストラン</b>にてご用意しております。ご入場は、フロントにて発券いたしました<b>予約時間</b>でのご利用となります。</p>`,
+  note:`お食事予約時間の発券は<b>1泊目のみ</b>です。2泊目以降はチケットレスとなります。`},
+
+ {id:'onsen',icon:IC.onsen,jp:'温泉大浴場・露天風呂（2階）',en:'Onsen Baths — 2F',
+  hours:[{l:'ご利用時間',t:'15:00 – 24:00'},{l:'',t:'05:30 – 10:00'}],
+  body:`<p>温泉大浴場・露天風呂は<b>15:00より</b>ご利用いただけます（最終入場は閉場30分前まで）。</p>
+  <p><b>入口でルームカードキーが必要</b>となりますので、必ずお持ちください。</p>
+  <p><b>タオル類はお部屋にご用意のものをお持ちください。</b>大浴場にタオル類のご用意はございません。</p>`},
+
+ {id:'lounge',icon:IC.lounge,jp:'森のラウンジ（3階）',en:'Mori no Lounge — 3F',
+  hours:[{l:'オープン',t:'14:00 – 20:00'},{l:'ドリンク＆スナック',t:'15:00 – 18:00'}],
+  body:`<p>森のラウンジは<b>14:00よりオープン</b>しておりますが、ドリンクとスナック類のご提供は<b>15:00〜</b>となります。</p>
+  <p>各種ボードゲーム、カードゲーム、児童向けの本や漫画を取り揃えております。サウンドルーム・トレインルーム・アクティビティルームも併設しております。</p>`},
+
+ {id:'exec',icon:IC.exec,jp:'エグゼクティブラウンジ（1階）',en:'Executive Lounge — 1F',
+  hours:[{l:'ご利用時間',t:'15:00 – 18:00'},{l:'',t:'21:00 – 23:00'}],
+  body:`<p>エグゼクティブラウンジは、<b>エグゼクティブおよびスイートタイプのお部屋をご利用のお客様</b>のみご利用いただけます。ご利用時間は<b>15:00〜</b>となっております。</p>
+  <p>ご利用には専用の木製キーカードをご利用ください。</p>`},
+
+ {id:'night',icon:IC.moon,jp:'ナイトキャップ（1階）',en:'Nightcap — 1F',
+  hours:[{l:'ご利用時間',t:'21:00 – 23:00'}],
+  body:`<p>ナイトキャップは<b>1階にて21:00より</b>ご利用いただけます。ご宿泊のお客様全員が対象です（ドリンク＆スナック）。</p>`},
+
+ {id:'deck',icon:IC.deck,jp:'八ヶ岳SoRaデッキ（屋上）',en:'Yatsugatake SoRa Deck — Rooftop',
+  hours:[{l:'ご利用時間',t:'夜明け – 22:00'}],
+  body:`<p>屋上の<b>「八ヶ岳SoRaデッキ」</b>は、夜明けから22:00までオープンしております。天候によりご利用時間が変更となる場合がございます。</p>
+  <p>デッキへは719号室前の非常階段よりお進みください。天体ドームでは毎日20:00〜21:30に星空鑑賞会を開催しております。</p>`},
+
+ {id:'eco',icon:IC.leaf,jp:'連泊のお客様へ（清掃について）',en:'Consecutive Stays — Housekeeping',
+  hours:[{l:'札のご提示',t:'– 13:00'}],
+  body:`<p>当ホテルは環境への配慮のため、<b>連泊清掃を行っておりません</b>。<i style="color:var( --gold-light);font-size:22px;">“Nature needs a rest too.”</i></p>
+  <p>清掃をご希望の方は、<b>13:00までに「ご入室可」タグの白い面をドアにご提示ください</b>。</p>
+  <p>清掃不要の方には、<b>新しいタオルを紙袋に入れて</b>ご用意いたします（タオル・お茶をドアノブにおかけいたします）。</p>`}
+];
+
+const tocgrid=document.getElementById('tocgrid');
+const secwrap=document.getElementById('sections');
+sections.forEach(s=>{
+  const a=document.createElement('a');a.href='javascript:void(0)';
+  a.addEventListener('click',()=>document.getElementById(s.id).scrollIntoView({behavior:'smooth'}));
+  a.innerHTML=`<span class="ic">${s.icon}</span><span><b>${s.jp}</b><i>${s.en}</i></span>`;
+  tocgrid.appendChild(a);
+  const sec=document.createElement('section');sec.className='sec';sec.id=s.id;
+  sec.innerHTML=`<div class="head"><span class="ic">${s.icon}</span>
+    <h2>${s.jp}<span>${s.en}</span></h2></div>
+    ${s.hours?`<div class="hours">${s.hours.map(h=>`<span class="chip"><small>${h.l}</small>${h.t}</span>`).join('')}</div>`:''}
+    ${s.body}
+    ${s.note?`<div class="note">${s.note}</div>`:''}`;
+  secwrap.appendChild(sec);
+});
+</script>
+</body>
+</html>
